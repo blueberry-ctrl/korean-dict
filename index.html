@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>초등 종이 국어사전 연습</title>
+  <meta name="description" content="초등학생이 태블릿으로 종이 국어사전 찾는 법을 연습할 수 있는 디지털 종이사전 웹 앱입니다." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232c4b3e'/%3E%3Crect x='10' y='12' width='21' height='40' rx='3' fill='%23fcf7ea'/%3E%3Crect x='33' y='12' width='21' height='40' rx='3' fill='%23f4ebd5'/%3E%3Ctext x='20.5' y='38' text-anchor='middle' font-size='18' font-weight='700' fill='%23c65632'%3Eㄱ%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div id="stage" class="stage">
+  <main class="app-shell">
+    <header class="sr-only">
+      <h1>초등 종이 국어사전 연습</h1>
+    </header>
+
+    <div class="book-stage" id="book-stage">
+      <!-- 왼쪽 자음 인덱스 탭 (ㄱ~ㅅ) -->
+      <nav id="left-tabs" class="tab-rail tab-rail--left" aria-label="자음 탭 ㄱ~ㅅ"></nav>
+
+      <!-- 책 표지 및 펼침면 -->
+      <div class="book-cover">
+        <div class="page-stack page-stack--left" aria-hidden="true"></div>
+        <div class="page-stack page-stack--right" aria-hidden="true"></div>
+
+        <div class="book-spread" id="book-spread">
+          <!-- 왼쪽 페이지 -->
+          <section id="page-left" class="book-page book-page--left" aria-label="사전 왼쪽 쪽">
+            <header class="page-header page-header--left">
+              <strong id="guide-left" class="guide-word"></strong>
+              <span id="consonant-left" class="consonant-stamp"></span>
+            </header>
+            <div id="entries-left" class="page-entries"></div>
+            <footer class="page-footer page-footer--left">
+              <span id="page-num-left" class="page-num"></span>
+            </footer>
+            <button id="edge-prev" type="button" class="edge-zone edge-zone--left" aria-label="이전 쪽으로 넘기기">
+              <span class="edge-chevron" aria-hidden="true">‹</span>
+            </button>
+          </section>
+
+          <!-- 중앙 책등 -->
+          <div class="book-spine" aria-hidden="true">
+            <div class="book-spine-crease"></div>
+          </div>
+
+          <!-- 오른쪽 페이지 -->
+          <section id="page-right" class="book-page book-page--right" aria-label="사전 오른쪽 쪽">
+            <header class="page-header page-header--right">
+              <span id="consonant-right" class="consonant-stamp"></span>
+              <strong id="guide-right" class="guide-word"></strong>
+            </header>
+            <div id="entries-right" class="page-entries"></div>
+            <footer class="page-footer page-footer--right">
+              <span id="page-num-right" class="page-num"></span>
+            </footer>
+            <button id="edge-next" type="button" class="edge-zone edge-zone--right" aria-label="다음 쪽으로 넘기기">
+              <span class="edge-chevron" aria-hidden="true">›</span>
+            </button>
+          </section>
+
+          <!-- 3D 책장 넘김 오버레이 -->
+          <div id="flip-sheet" class="flip-sheet" aria-hidden="true">
+            <div class="flip-face flip-face--front"></div>
+            <div class="flip-face flip-face--back"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 오른쪽 자음 인덱스 탭 (ㅇ~ㅎ) -->
+      <nav id="right-tabs" class="tab-rail tab-rail--right" aria-label="자음 탭 ㅇ~ㅎ"></nav>
+    </div>
+
+    <!-- 하단 쪽수, 스크러버, 교사용 설정 바 -->
+    <footer class="bottom-bar">
+      <button id="btn-prev" type="button" class="nav-btn" aria-label="이전 펼침면 (길게 누르면 빨리 넘김)">
+        <span class="hold-badge" aria-hidden="true">꾹</span>
+        <span aria-hidden="true">◀</span> 이전
+      </button>
+
+      <div class="scrubber-wrap">
+        <span id="scrubber-consonant" class="scrubber-consonant" title="현재 자음 범위">ㄱ</span>
+        <div class="scrubber-track-wrap">
+          <div id="scrubber-tooltip" class="scrubber-tooltip" role="status" aria-hidden="true"></div>
+          <input
+            id="page-scrubber"
+            type="range"
+            min="0"
+            max="0"
+            step="1"
+            value="0"
+            aria-label="현재 자음 내 쪽 훑어 넘기기"
+          />
+        </div>
+      </div>
+
+      <div id="page-indicator" class="page-indicator" aria-live="polite">불러오는 중...</div>
+
+      <button id="btn-next" type="button" class="nav-btn" aria-label="다음 펼침면 (길게 누르면 빨리 넘김)">
+        <span class="hold-badge" aria-hidden="true">꾹</span>
+        다음 <span aria-hidden="true">▶</span>
+      </button>
+
+      <button id="btn-order" type="button" class="teacher-btn teacher-btn--text" aria-label="순서표 열기" title="자음·모음·받침 순서표">순서표</button>
+
+      <button id="btn-teacher" type="button" class="teacher-btn teacher-btn--icon" aria-label="설정 열기" title="설정">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>
+      </button>
+    </footer>
+  </main>
+
+  <!-- 낱말 예문 팝오버 -->
+  <div id="example-popover" class="example-popover" role="status" aria-live="polite" hidden></div>
+
+  <!-- 안내 토스트 -->
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <!-- 교사용 설정 모달 (기본 숨김) -->
+  <div id="teacher-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="teacher-modal-title" hidden>
+    <div class="modal-panel">
+      <div class="modal-header">
+        <div>
+          <h2 id="teacher-modal-title" class="modal-title">설정 및 낱말 찾기</h2>
+          <p class="modal-subtitle">낱말을 찾거나 한 쪽당 낱말 수를 정할 수 있어요.</p>
+        </div>
+        <button id="btn-close-teacher" type="button" class="modal-close" aria-label="설정 닫기">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="modal-section">
+          <label for="teacher-search-input" class="modal-label">낱말 빠른 찾기 (바로 해당 쪽으로 이동)</label>
+          <input
+            id="teacher-search-input"
+            type="search"
+            class="search-input"
+            placeholder="표제어, 뜻 또는 초성(예: ㄱㅂ)을 입력하세요"
+            autocomplete="off"
+          />
+          <ul id="teacher-search-results" class="search-results" aria-label="낱말 검색 결과"></ul>
+        </div>
+
+        <div class="modal-section modal-section--row">
+          <div>
+            <div class="modal-label">한 쪽당 낱말 수</div>
+            <div class="modal-help">사전 밀도에 맞게 10개, 12개, 16개로 조절합니다.</div>
+          </div>
+          <div class="segmented" role="group" aria-label="한 쪽당 낱말 수 선택">
+            <button type="button" id="wpp-10" class="seg-btn" data-wpp="10">10개</button>
+            <button type="button" id="wpp-12" class="seg-btn" data-wpp="12">12개</button>
+            <button type="button" id="wpp-16" class="seg-btn is-active" data-wpp="16">16개</button>
+          </div>
+        </div>
+
+        <div class="modal-section">
+          <div class="modal-label">자음별 수록 낱말 현황</div>
+          <div id="consonant-summary" class="consonant-summary"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 설정 비밀번호 입력 모달 -->
+  <div id="pin-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="pin-modal-title" hidden>
+    <div class="modal-panel pin-panel">
+      <div class="modal-header">
+        <div>
+          <h2 id="pin-modal-title" class="modal-title">비밀번호를 입력하세요</h2>
+          <p id="pin-message" class="modal-subtitle">숫자 4자리를 눌러 주세요.</p>
+        </div>
+        <button id="btn-close-pin" type="button" class="modal-close" aria-label="비밀번호 창 닫기">✕</button>
+      </div>
+      <div class="modal-body pin-body">
+        <div id="pin-dots" class="pin-dots" aria-hidden="true"></div>
+        <div id="pin-keys" class="pin-keys"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 순서표(찾는 순서 안내) 모달 -->
+  <div id="order-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="order-modal-title" hidden>
+    <div class="modal-panel modal-panel--wide">
+      <div class="modal-header">
+        <div>
+          <h2 id="order-modal-title" class="modal-title">낱말 찾는 순서표</h2>
+          <p class="modal-subtitle">사전에는 일정한 순서가 있어요. 이 순서를 따라가면 낱말을 쉽게 찾을 수 있어요.</p>
+        </div>
+        <button id="btn-close-order" type="button" class="modal-close" aria-label="순서표 닫기">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="modal-section">
+          <div class="modal-label">찾는 방법 세 가지</div>
+          <ol class="order-steps">
+            <li><span class="order-step-no">1</span><span><strong>첫 자음</strong>을 보고 알맞은 자음 탭을 눌러요.</span></li>
+            <li><span class="order-step-no">2</span><span>자음이 같으면 <strong>모음</strong> 순서를 봐요.</span></li>
+            <li><span class="order-step-no">3</span><span>모음도 같으면 <strong>받침</strong> 순서를 봐요. <em>받침이 없는 글자가 제일 먼저</em>예요.</span></li>
+          </ol>
+        </div>
+
+        <div class="modal-section">
+          <div class="modal-label">예시: ‘가’, ‘간’, ‘감’, ‘고’ 순서</div>
+          <div class="order-example">
+            <div><b>가</b> → <b>간</b> → <b>감</b> → <b>고</b></div>
+            <p>자음은 모두 ㄱ이에요. 가·간·감은 모음이 ㅏ로 같아요. 받침이 <b>없음</b> → <b>ㄴ</b> → <b>ㅁ</b> 순이라 가 → 간 → 감이에요. ‘고’는 모음이 ㅗ라서 ㅏ보다 뒤에 나와요.</p>
+          </div>
+        </div>
+
+        <div class="modal-section">
+          <div class="modal-label">자음 순서 <span class="modal-help-inline">(사전에서 쓰는 처음 소리)</span></div>
+          <div id="order-consonants" class="order-chips order-chips--consonant"></div>
+        </div>
+
+        <div class="modal-section">
+          <div class="modal-label">모음 순서</div>
+          <div id="order-vowels" class="order-chips order-chips--vowel"></div>
+        </div>
+
+        <div class="modal-section">
+          <div class="modal-label">받침 순서 <span class="modal-help-inline">(없음이 제일 먼저)</span></div>
+          <div id="order-finals" class="order-chips order-chips--final"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  </div>
+
+  <!-- 세로 화면 안내 -->
+  <div class="portrait-notice" role="alert">
+    <span aria-hidden="true">⟳</span>
+    <p>가로 화면으로 돌려서 사용해 주세요.<br />세로 화면은 지원하지 않아요.</p>
+  </div>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>
